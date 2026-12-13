@@ -98,8 +98,8 @@ export default function Header() {
 
   const isDarkMode = document.documentElement.classList.contains('dark');
   toggleButton.innerHTML = isDarkMode
-    ? '<i class="fa-regular fa-sun"></i>'
-    : '<i class="fa-solid fa-moon"></i>';
+    ? '<i class="fa-regular fa-sun fa-fw"></i>'
+    : '<i class="fa-solid fa-moon fa-fw"></i>';
 
   toggleButton.addEventListener('click', () => {
     const isDarkMode = document.documentElement.classList.toggle('dark');
@@ -111,8 +111,8 @@ export default function Header() {
 
     setTimeout(() => {
       toggleButton.innerHTML = isDarkMode
-        ? '<i class="fa-regular fa-sun"></i>'
-        : '<i class="fa-solid fa-moon"></i>';
+        ? '<i class="fa-regular fa-sun fa-fw"></i>'
+        : '<i class="fa-solid fa-moon fa-fw"></i>';
 
       toggleButton.classList.remove('rotate-180');
     }, 200);

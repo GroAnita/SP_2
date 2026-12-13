@@ -10,7 +10,7 @@ import Breadcrumbs from '../components/breadcrumbs.js';
 import setupBioEditor from '../utils/profileBioEditor.js';
 import setupAvatarEditor from '../utils/profileAvatarEditor.js';
 import deletesListingsHandler from '../utils/deletesListingsHandler.js';
-import { renderListings } from '../utils/profileListingRenderer.js';
+import renderListings from '../utils/profileListingRenderer.js';
 /**
  * Renders the Profile page view.
  *
