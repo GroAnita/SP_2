@@ -25,29 +25,10 @@ import { updateAuthUI } from '../ui/authUi.js';
  * });
  */
 export async function registerUser(data) {
-  try {
-    const response = await fetch('https://v2.api.noroff.dev/auth/register', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(
-        result.errors?.[0]?.message || 'Registration failed. Please try again.'
-      );
-    }
-
-    return result;
-  } catch (error) {
-    console.error('Registration Error:', error);
-    throw new Error(
-      'An error occurred during registration. Please check your input and try again.'
-    );
-  }
+  return await apiClient('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
 }
 
 /**

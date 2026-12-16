@@ -1,7 +1,9 @@
 import { updateCountdown } from '../utils/countDown.js';
 import bidModal from '../components/bidModal.js';
 import { getAuthState } from '../state/authState.js';
-import getHighestBidder from '../utils/getHighestBidder.js';
+import getHighestBidder, {
+  getHighestBidAmount,
+} from '../utils/getHighestBidder.js';
 import { fetchSingleListing } from '../services/createListingService.js';
 import Breadcrumbs from '../components/breadcrumbs.js';
 import showToast from '../ui/showToast.js';
@@ -77,27 +79,29 @@ export default async function ListingDetail() {
 
   const mainImage = document.createElement('img');
   mainImage.src = media[0].url || fallback;
+  mainImage.alt = listing.title;
   mainImage.className = 'w-full h-full object-cover';
 
   media.slice(0, 5).forEach((item, index) => {
-    const thumb = document.createElement('img');
-    thumb.src = item.url || fallback;
-    thumb.className =
-      'w-16 h-16 md:w-full object-cover cursor-pointer rounded opacity-70 hover:opacity-100 transition flex-shrink-0';
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.className = 'gallery-thumb';
+    thumb.setAttribute('aria-label', `Show image ${index + 1}`);
+    thumb.setAttribute('aria-pressed', String(index === 0));
 
-    if (index === 0) {
-      thumb.classList.add('ring-2', 'ring-primary', 'opacity-100');
-    }
+    const thumbImage = document.createElement('img');
+    thumbImage.src = item.url || fallback;
+    thumbImage.alt = '';
+    thumbImage.className = 'w-full h-full object-cover rounded';
+    thumb.appendChild(thumbImage);
+
     thumb.addEventListener('click', () => {
       mainImage.src = item.url || fallback;
+      thumbs
+        .querySelectorAll('button')
+        .forEach((btn) => btn.setAttribute('aria-pressed', btn === thumb));
     });
 
-    thumbs
-      .querySelectorAll('img')
-      .forEach((img) =>
-        img.classList.remove('ring-2', 'ring-primary', 'opacity-100')
-      );
-    thumb.classList.add('ring-2', 'ring-primary', 'opacity-100');
     thumbs.appendChild(thumb);
   });
 
@@ -153,11 +157,9 @@ export default async function ListingDetail() {
   description.className = 'mb-4 text-sm text-text text-center';
 
   const bid = document.createElement('p');
-  bid.textContent = `Current Bid: ${listing.bids?.length ? Math.max(...listing.bids.map((b) => b.amount)) : 0} Coins`;
   bid.className = 'text-2xl font-bold text-secondary mt-1';
 
   const itemBids = document.createElement('p');
-  itemBids.textContent = `(${listing.bids?.length || 0} bids)`;
   itemBids.className = 'text-sm text-text';
 
   const bidWrapper = document.createElement('div');
@@ -165,16 +167,7 @@ export default async function ListingDetail() {
   const bidderStatus = document.createElement('p');
   bidderStatus.className = 'text-sm text-green-500 mt-1';
 
-  const highest = listing.bids?.length
-    ? listing.bids.reduce((max, b) => (b.amount > max.amount ? b : max))
-    : null;
-
-  const highestBidder = getHighestBidder(listing.bids);
-  if (highest?.bidder?.name === currentUser?.name) {
-    bidderStatus.textContent = 'You are the highest bidder!';
-  } else {
-    bidderStatus.textContent = '';
-  }
+  updateBidSummary();
 
   bidWrapper.appendChild(bid);
   bidWrapper.appendChild(itemBids);
@@ -215,6 +208,23 @@ export default async function ListingDetail() {
     noBids.textContent = 'No bids placed yet. Be the first to bid!';
     noBids.className = 'text-text italic';
     bidHistory.appendChild(noBids);
+  }
+
+  /**
+   * Updates the current bid, number of bids and bidder status.
+   *
+   * @returns {void}
+   */
+  function updateBidSummary() {
+    const highestBidder = getHighestBidder(listing.bids);
+    const isHighestBidder =
+      currentUser && highestBidder?.bidder?.name === currentUser.name;
+
+    bid.textContent = `Current Bid: ${getHighestBidAmount(listing.bids)} Coins`;
+    itemBids.textContent = `(${listing.bids?.length || 0} bids)`;
+    bidderStatus.textContent = isHighestBidder
+      ? 'You are the highest bidder!'
+      : '';
   }
 
   function renderBidItem(bid) {
@@ -329,6 +339,11 @@ export default async function ListingDetail() {
     bidBtn.textContent = 'Auction Ended';
   }
   function handleBidPlaced(e) {
+    // Stop listening once the user has left this page
+    if (!container.isConnected) {
+      document.removeEventListener('bid:placed', handleBidPlaced);
+      return;
+    }
     if (e.detail.listingId !== listing.id) return;
 
     refreshListing();
@@ -349,24 +364,12 @@ export default async function ListingDetail() {
         bidHistory.appendChild(renderBidItem(bidItem));
       });
 
-      // update numbers
-      const highestBid = Math.max(...listing.bids.map((b) => b.amount));
-      bid.textContent = `Current Bid: ${highestBid} Coins`;
-      itemBids.textContent = `(${listing.bids.length} bids)`;
-
-      // update status
-      const highestBidder = getHighestBidder(listing.bids);
-      if (highestBidder?.bidder?.name === currentUser?.name) {
-        bidderStatus.textContent = 'You are the highest bidder!';
-      } else {
-        bidderStatus.textContent = '';
-      }
+      updateBidSummary();
     } catch (err) {
       console.error('Failed to refresh listing after bid', err);
     }
   }
 
-  document.removeEventListener('bid:placed', handleBidPlaced);
   document.addEventListener('bid:placed', handleBidPlaced);
 
   return container;

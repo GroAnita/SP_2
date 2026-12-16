@@ -1,5 +1,7 @@
 import { deleteListing } from '../services/listingFetchService.js';
-import getHighestBidder from '../utils/getHighestBidder.js';
+import getHighestBidder, {
+  getHighestBidAmount,
+} from '../utils/getHighestBidder.js';
 import { getAuthState } from '../state/authState.js';
 import listingCardBase from './listingCardBase.js';
 import listingDropdownMenu from './listingDropdownMenu.js';
@@ -47,13 +49,7 @@ import listingDropdownMenu from './listingDropdownMenu.js';
 export default function MyBidsCard(listing) {
   const user = getAuthState();
   const isOwner = listing.seller?.name === user?.name;
-  const highestBid = listing.bids?.length
-    ? Math.max(...listing.bids.map((b) => b.amount))
-    : 0;
-
-  const userBid = listing.bids?.find(
-    (bid) => bid.bidder?.name === listing._user?.name
-  );
+  const highestBid = getHighestBidAmount(listing.bids);
 
   const whoIsWinning = document.createElement('p');
   const highestBidder = getHighestBidder(listing.bids);
@@ -64,7 +60,7 @@ export default function MyBidsCard(listing) {
     whoIsWinning.textContent = `No bids yet. Be the first to bid!`;
   }
 
-  const isWinner = userBid && userBid.amount === highestBid;
+  const isWinner = Boolean(user && highestBidder?.bidder?.name === user.name);
 
   const isActive = new Date(listing.endsAt) > new Date();
 

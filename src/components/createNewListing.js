@@ -327,7 +327,7 @@ export default function CreateNewListing() {
         media,
         endsAt,
       });
-      showToast('Listing created successfully');
+      showToast('Listing created successfully', 'success');
       closeModal(modal);
       document.dispatchEvent(
         new CustomEvent('listing:created', { detail: newListing })

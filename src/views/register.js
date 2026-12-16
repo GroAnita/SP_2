@@ -8,16 +8,16 @@ import RegisterUserForm from '../components/registerUserForm';
  *
  * Used as a route/view in the SPA router.
  *
- * @function Register
+ * @function RegisterView
  *
  * @returns {HTMLDivElement}
  * Fully constructed register page container.
  *
  * @example
- * const view = Register();
+ * const view = RegisterView();
  * app.appendChild(view);
  */
-export default function Register() {
+export default function RegisterView() {
   const container = document.createElement('div');
   container.className = 'w-full mx-auto p-4';
 

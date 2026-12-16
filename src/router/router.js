@@ -1,12 +1,13 @@
 import Listings from '../views/listings.js';
 import Header from '../components/header.js';
 import ListingDetail from '../views/listingDetail.js';
-import Register from '../views/register.js';
+import RegisterView from '../views/register.js';
 import Profile from '../views/profile.js';
 import { getAuthState } from '../state/authState.js';
 import navigate from '../utils/navigate.js';
 import showToast from '../ui/showToast.js';
 import Loader from '../components/loader.js';
+import { renderMessage } from '../utils/profileListingRenderer.js';
 
 /**
  * Route configuration object.
@@ -31,7 +32,7 @@ const routes = {
    * @returns {HTMLElement}
    */
   '/listing': { view: ListingDetail, title: 'Listing Detail' },
-  '/register': { view: Register, title: 'Register' },
+  '/register': { view: RegisterView, title: 'Register' },
   '/profile': { view: Profile, protected: true, title: 'Profile' },
 };
 
@@ -106,10 +107,15 @@ export default function router() {
    * If the view returns a Promise, wait for it before rendering.
    */
   if (page instanceof Promise) {
-    page.then((resolvedView) => {
-      app.innerHTML = '';
-      app.appendChild(resolvedView);
-    });
+    page
+      .then((resolvedView) => {
+        app.innerHTML = '';
+        app.appendChild(resolvedView);
+      })
+      .catch((error) => {
+        console.error('Failed to load page:', error);
+        renderMessage(app, error.message, 'alert');
+      });
   } else {
     app.innerHTML = '';
     app.appendChild(page);

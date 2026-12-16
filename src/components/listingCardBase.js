@@ -1,3 +1,4 @@
+import { getHighestBidAmount } from '../utils/getHighestBidder.js';
 import optimizeImageUrl from '../utils/optimizeImageUrl.js';
 
 /**
@@ -108,9 +109,7 @@ export default function listingCardBase(listing, options = {}) {
   bidSection.className = 'flex flex-col gap-2';
 
   // does this listing have bids? if so show the highest bid, or "No bids yet"
-  const highestBid = listing.bids?.length
-    ? Math.max(...listing.bids.map((b) => b.amount))
-    : 0;
+  const highestBid = getHighestBidAmount(listing.bids);
 
   const price = document.createElement('p');
   price.className = 'text-lg font-bold text-secondary';

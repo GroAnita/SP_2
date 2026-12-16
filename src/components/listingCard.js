@@ -1,4 +1,5 @@
 import { updateCountdown } from '../utils/countDown.js';
+import { getHighestBidAmount } from '../utils/getHighestBidder.js';
 import { imageFallback } from '../utils/imageFallback.js';
 
 /**
@@ -82,7 +83,7 @@ export default function ListingCard(listing, isFeatured = false) {
     title.className = 'text-lg font-bold';
 
     const bid = document.createElement('p');
-    bid.textContent = `Highest Bid: ${getHighestBid(listing.bids)} Coins`;
+    bid.textContent = `Highest Bid: ${getHighestBidAmount(listing.bids)} Coins`;
     bid.className = 'font-bold';
 
     content.appendChild(badge);
@@ -118,7 +119,7 @@ export default function ListingCard(listing, isFeatured = false) {
   title.className = 'text-sm text-primary  font-bold font-inter line-clamp-2';
 
   const bid = document.createElement('p');
-  bid.textContent = `Highest Bid: ${getHighestBid(listing.bids)} Coins`;
+  bid.textContent = `Highest Bid: ${getHighestBidAmount(listing.bids)} Coins`;
   bid.className = 'text-xs font-semibold text-white';
 
   // TIME
@@ -147,25 +148,4 @@ export default function ListingCard(listing, isFeatured = false) {
   card.appendChild(content);
 
   return card;
-}
-
-/**
- * Finds the highest bid amount from a bids array.
- *
- * @function getHighestBid
- *
- * @param {Array<Object>} [bids=[]] - Array of bid objects.
- * @param {number} bids[].amount - Bid value.
- *
- * @returns {number}
- * Highest bid amount.
- * Returns 0 if no bids exist.
- *
- * @example
- * getHighestBid([{ amount: 50 }, { amount: 100 }]);
- * // Returns: 100
- */
-function getHighestBid(bids = []) {
-  if (!bids.length) return 0;
-  return Math.max(...bids.map((bid) => bid.amount));
 }

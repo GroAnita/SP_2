@@ -4,6 +4,7 @@ import {
   createPasswordInputWithIcon,
   createInputField,
 } from '../utils/createInputWithIcon.js';
+import navigate from '../utils/navigate.js';
 import { closeModal, setupEscapeClose } from '../utils/modalUtils.js';
 
 /**
@@ -102,17 +103,22 @@ export default function logInModal() {
   link.href = '/register';
   link.className = 'text-secondary mx-auto hover:underline';
   link.textContent = 'Register here';
-  link.setAttribute('data-link', '');
   link.addEventListener('click', (e) => {
     e.preventDefault();
     closeModal(modal);
+    navigate('/register');
   });
 
   newUserLink.append("Don't have an account? ", link, '.');
   const forgotPasswordLink = document.createElement('p');
   forgotPasswordLink.className = 'text-sm mt-2 text-center text-gray-900';
   forgotPasswordLink.innerHTML =
-    '<a href="/forgot-password" class="text-secondary hover:underline" data-link>Forgot your password?</a>.';
+    '<a href="/forgot-password" class="text-secondary hover:underline">Forgot your password?</a>.';
+  forgotPasswordLink.querySelector('a').addEventListener('click', (e) => {
+    e.preventDefault();
+    closeModal(modal);
+    navigate('/forgot-password');
+  });
 
   const closeBtn = document.createElement('button');
   closeBtn.className =

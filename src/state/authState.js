@@ -39,6 +39,28 @@ export function setAuthState(authData) {
 }
 
 /**
+ * Updates parts of the logged-in user, e.g. avatar or bio.
+ *
+ * Does not dispatch "auth:changed", because the user is still the same
+ * and the page does not need to be rendered again.
+ *
+ * @function updateAuthState
+ *
+ * @param {Object} changes - Fields to update
+ *
+ * @returns {void}
+ *
+ * @example
+ * updateAuthState({ bio: 'Auction hunter' });
+ */
+export function updateAuthState(changes) {
+  const current = getAuthState();
+  if (!current) return;
+  authState = { ...current, ...changes };
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authState));
+}
+
+/**
  * Clears the authentication state.
  *
  * Side effects:

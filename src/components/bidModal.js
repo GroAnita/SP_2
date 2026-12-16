@@ -1,6 +1,7 @@
 import { placeBid } from '../services/bidService.js';
 import showToast from '../ui/showToast.js';
 import { getAuthState } from '../state/authState.js';
+import { getHighestBidAmount } from '../utils/getHighestBidder.js';
 import { closeModal, setupEscapeClose } from '../utils/modalUtils.js';
 
 /**
@@ -101,9 +102,7 @@ export default function bidModal(listing) {
      * Prevent users from placing bids lower than or equal
      * to the current highest bid.
      */
-    const highestBid = listing.bids?.length
-      ? Math.max(...listing.bids.map((b) => b.amount))
-      : 0;
+    const highestBid = getHighestBidAmount(listing.bids);
     if (bidAmount <= highestBid) {
       showToast(
         `Your bid must be higher than the current highest bid of ${highestBid} Coins.`
@@ -118,7 +117,7 @@ export default function bidModal(listing) {
       const result = await placeBid(listing.id, bidAmount);
       if (!result) return;
 
-      showToast('Bid placed successfully!');
+      showToast('Bid placed successfully!', 'success');
       closeModal(modal);
       /**
        * Notify other parts of the application that a new bid
@@ -134,7 +133,7 @@ export default function bidModal(listing) {
       );
     } catch (error) {
       console.error('BID ERROR:', error);
-      showToast('Failed to place bid. Please try again.');
+      showToast(error.message || 'Failed to place bid. Please try again.');
       return;
     }
   });

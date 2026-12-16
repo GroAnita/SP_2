@@ -1,6 +1,8 @@
 import listingCard from '../components/listingCard.js';
 import { fetchListings } from '../services/listingService.js';
 import Breadcrumbs from '../components/breadcrumbs.js';
+import getListingParams from '../utils/getListingParams.js';
+import { renderMessage } from '../utils/profileListingRenderer.js';
 import Loader from '../components/loader.js';
 
 /**
@@ -144,8 +146,7 @@ export default async function Listings() {
   pagination.className = 'flex justify-center mt-6 gap-4';
 
   const prevButton = document.createElement('button');
-  prevButton.className =
-    'px-4 py-2 bg-primary text-black rounded-full disabled:opacity-40 disabled:cursor-not-allowed';
+  prevButton.className = 'btn-page';
   prevButton.textContent = 'Previous';
   prevButton.setAttribute('aria-label', 'Go to previous page');
 
@@ -153,8 +154,7 @@ export default async function Listings() {
   pageIndicator.className = 'text-text self-center font-medium';
 
   const nextButton = document.createElement('button');
-  nextButton.className =
-    'px-4 py-2 bg-primary text-black rounded-full disabled:opacity-40 disabled:cursor-not-allowed';
+  nextButton.className = 'btn-page';
   nextButton.textContent = 'Next';
   nextButton.setAttribute('aria-label', 'Go to next page');
 
@@ -167,24 +167,35 @@ export default async function Listings() {
   container.appendChild(pagination);
 
   /**
+   * Renders the current listings. The fifth one on page 1 is featured.
+   *
+   * @returns {void}
+   */
+  function renderGrid() {
+    const cards = currentListings.map((listing, index) =>
+      listingCard(listing, page === 1 && index === 4)
+    );
+    listingGrid.replaceChildren(...cards);
+  }
+
+  /**
    * Handles "bid:placed" event and updates the affected listing in the UI.
    *
    * @param {CustomEvent} e - Event containing listingId in e.detail
    * @returns {Promise<void>}
    */
   async function handleBidPlaced(e) {
+    // Stop listening once the user has left this page
+    if (!container.isConnected) {
+      document.removeEventListener('bid:placed', handleBidPlaced);
+      return;
+    }
     const { listingId } = e.detail;
     try {
-      const currentParams = new URLSearchParams(window.location.search);
-
       const updated = await fetchListings({
         page,
         limit,
-        query: currentParams.get('q')?.trim() || '',
-        tag: currentParams.get('tag')?.trim() || '',
-        sort: currentParams.get('sort') || 'created',
-        sortOrder: currentParams.get('sortOrder') || 'desc',
-        active: currentParams.get('active') === 'true',
+        ...getListingParams(),
       });
       const updatedListing = updated.data.find((l) => l.id === listingId);
       if (!updatedListing) return;
@@ -193,18 +204,12 @@ export default async function Listings() {
         l.id === listingId ? updatedListing : l
       );
 
-      listingGrid.innerHTML = '';
-
-      currentListings.forEach((listing, index) => {
-        const isFeatured = page === 1 && index === 4;
-        listingGrid.appendChild(listingCard(listing, isFeatured));
-      });
+      renderGrid();
     } catch (error) {
       console.error('Failed to update listing after bid:', error);
     }
   }
 
-  document.removeEventListener('bid:placed', handleBidPlaced);
   document.addEventListener('bid:placed', handleBidPlaced);
 
   /**
@@ -229,43 +234,29 @@ export default async function Listings() {
     listingGrid.appendChild(Loader('lg'));
 
     try {
-      const currentParams = new URLSearchParams(window.location.search);
-
       const result = await fetchListings({
         page,
         limit,
-        query: currentParams.get('q')?.trim() || '',
-        tag: currentParams.get('tag')?.trim() || '',
-        sort: currentParams.get('sort') || 'created',
-        sortOrder: currentParams.get('sortOrder') || 'desc',
-        active: currentParams.get('active') === 'true',
+        ...getListingParams(),
       });
 
       currentListings = result.data;
-      let listings = [...currentListings];
 
-      if (!listings.length && page === 1) {
-        listingGrid.innerHTML =
-          '<p role="status" class="text-text"> No listings found.</p>';
+      if (!currentListings.length && page === 1) {
+        renderMessage(listingGrid, 'No listings found.');
         return;
       }
 
-      listingGrid.innerHTML = '';
-
-      listings.forEach((listing, index) => {
-        const isFeatured = page === 1 && index === 4;
-        listingGrid.appendChild(listingCard(listing, isFeatured));
-      });
+      renderGrid();
 
       // pagination state
-      isLastPage = listings.length < limit;
+      isLastPage = currentListings.length < limit;
       prevButton.disabled = page === 1;
       nextButton.disabled = isLastPage;
       pageIndicator.textContent = `Page ${page}`;
     } catch (error) {
       console.error(error);
-      listingGrid.innerHTML =
-        '<p role="alert" class="text-text"> Error loading listings.</p>';
+      renderMessage(listingGrid, error.message, 'alert');
     } finally {
       isLoading = false;
     }

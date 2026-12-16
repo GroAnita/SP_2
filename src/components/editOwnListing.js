@@ -416,49 +416,54 @@ export default function editOwnListing(listing = null, options = {}) {
       return;
     }
 
-    if (isRelist) {
-      await createListing({
-        title,
-        description,
-        tags,
-        media,
-        endsAt,
-      });
-      showToast('Listing relisted successfully!');
-      modal.remove();
-      document.dispatchEvent(
-        new CustomEvent('listing:created', { detail: createListing })
-      );
-    } else if (listing) {
-      const payload = {
-        title,
-        description,
-        tags,
-        media,
-      };
+    try {
+      if (isRelist) {
+        await createListing({
+          title,
+          description,
+          tags,
+          media,
+          endsAt,
+        });
+        showToast('Listing relisted successfully!', 'success');
+        modal.remove();
+        document.dispatchEvent(
+          new CustomEvent('listing:created', { detail: createListing })
+        );
+      } else if (listing) {
+        const payload = {
+          title,
+          description,
+          tags,
+          media,
+        };
 
-      if (!hasBids) {
-        payload.endsAt = endsAt;
+        if (!hasBids) {
+          payload.endsAt = endsAt;
+        }
+        await updateListing(listing.id, payload);
+        showToast('Listing updated successfully!', 'success');
+        modal.remove();
+        document.dispatchEvent(
+          new CustomEvent('listing:updated', { detail: listing.id })
+        );
+      } else {
+        await createListing({
+          title,
+          description,
+          tags,
+          media,
+          endsAt,
+        });
+        showToast('Listing created successfully!', 'success');
+        modal.remove();
+        document.dispatchEvent(
+          new CustomEvent('listing:created', { detail: createListing })
+        );
       }
-      await updateListing(listing.id, payload);
-      showToast('Listing updated successfully!');
-      modal.remove();
-      document.dispatchEvent(
-        new CustomEvent('listing:updated', { detail: listing.id })
-      );
-    } else {
-      await createListing({
-        title,
-        description,
-        tags,
-        media,
-        endsAt,
-      });
-      showToast('Listing created successfully!');
-      modal.remove();
-      document.dispatchEvent(
-        new CustomEvent('listing:created', { detail: createListing })
-      );
+    } catch (error) {
+      console.error('Error saving listing:', error);
+      showToast(error.message || 'Failed to save listing', 'error');
     }
   });
 }

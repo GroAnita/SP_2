@@ -2,6 +2,7 @@ import logInModal from './logInModal.js';
 import { getAuthState } from '../state/authState.js';
 import { fetchMyProfile } from '../services/profileService.js';
 import hamburgerMenu from './hamburgerMenu.js';
+import { toggleTheme } from '../utils/theme.js';
 
 /**
  * Creates the main application header.
@@ -92,28 +93,24 @@ export default function Header() {
   tooltip.className =
     'absolute top-[30px] left-1/2 -translate-x-1/2 bg-primary text-black text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity';
 
-  const toggleButton = document.createElement('i');
+  const toggleButton = document.createElement('button');
+  toggleButton.type = 'button';
+  toggleButton.setAttribute('aria-label', 'Toggle dark mode');
   toggleButton.className =
     'text-xl text-primary mr-4 transition-transform duration-500 ease-in-out hover:scale-110 cursor-pointer mr-4 items-center justify-center';
 
-  const isDarkMode = document.documentElement.classList.contains('dark');
-  toggleButton.innerHTML = isDarkMode
-    ? '<i class="fa-regular fa-sun fa-fw"></i>'
-    : '<i class="fa-solid fa-moon fa-fw"></i>';
+  // CSS shows the icon that matches the theme, also when the OS changes it
+  toggleButton.innerHTML = `
+    <span class="dark:hidden"><i class="fa-solid fa-moon fa-fw" aria-hidden="true"></i></span>
+    <span class="hidden dark:inline"><i class="fa-regular fa-sun fa-fw" aria-hidden="true"></i></span>
+  `;
 
   toggleButton.addEventListener('click', () => {
-    const isDarkMode = document.documentElement.classList.toggle('dark');
-
-    localStorage.setItem('mode', isDarkMode ? 'dark' : 'light');
-
     // Animate spin on toggle
     toggleButton.classList.add('rotate-180');
 
     setTimeout(() => {
-      toggleButton.innerHTML = isDarkMode
-        ? '<i class="fa-regular fa-sun fa-fw"></i>'
-        : '<i class="fa-solid fa-moon fa-fw"></i>';
-
+      toggleTheme();
       toggleButton.classList.remove('rotate-180');
     }, 200);
   });
@@ -158,9 +155,11 @@ export default function Header() {
   avatar.alt = 'User Avatar';
   avatar.className = 'w-8 h-8 rounded-full object-cover';
 
-  const hamburger = document.createElement('i');
-  hamburger.className =
-    'fa-solid fa-bars text-2xl text-primary cursor-pointer ';
+  const hamburger = document.createElement('button');
+  hamburger.type = 'button';
+  hamburger.className = 'text-2xl text-primary';
+  hamburger.setAttribute('aria-label', 'Open navigation menu');
+  hamburger.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
   hamburger.addEventListener('click', () => {
     hamburgerMenu();
   });

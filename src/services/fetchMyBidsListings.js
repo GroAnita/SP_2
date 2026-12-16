@@ -29,35 +29,30 @@ import { getAuthState } from '../state/authState.js';
  */
 
 export async function fetchMyBidsListings() {
-  try {
-    const user = getAuthState();
+  const user = getAuthState();
 
-    const result = await apiClient(
-      `/auction/profiles/${user.name}/bids?_listings=true`
-    );
+  const result = await apiClient(
+    `/auction/profiles/${user.name}/bids?_listings=true`
+  );
 
-    const uniqueIds = [
-      ...new Set(result.data.map((bid) => bid.listing?.id).filter(Boolean)),
-    ];
+  const uniqueIds = [
+    ...new Set(result.data.map((bid) => bid.listing?.id).filter(Boolean)),
+  ];
 
-    const listings = await Promise.all(
-      uniqueIds.map(async (id) => {
-        try {
-          const res = await apiClient(
-            `/auction/listings/${id}?_bids=true&_seller=true`
-          );
+  const listings = await Promise.all(
+    uniqueIds.map(async (id) => {
+      try {
+        const res = await apiClient(
+          `/auction/listings/${id}?_bids=true&_seller=true`
+        );
 
-          return res.data;
-        } catch (error) {
-          console.error(`Failed fetching listing ${id}`, error);
-          return null;
-        }
-      })
-    );
+        return res.data;
+      } catch (error) {
+        console.error(`Failed fetching listing ${id}`, error);
+        return null;
+      }
+    })
+  );
 
-    return listings.filter(Boolean);
-  } catch (error) {
-    console.error('Error fetching my bids listings:', error);
-    return [];
-  }
+  return listings.filter(Boolean);
 }

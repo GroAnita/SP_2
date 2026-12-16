@@ -1,6 +1,7 @@
 import './styles/input.css';
 import router from './router/router.js';
 import navigate from './utils/navigate.js';
+import { initTheme } from './utils/theme.js';
 
 /**
  * Entry point for the LemonBids application.
@@ -16,7 +17,7 @@ import navigate from './utils/navigate.js';
  * Features:
  * - Uses History API navigation
  * - Supports `data-link` SPA links
- * - Detects system dark mode preference
+ * - Follows the saved or system theme, also while the app is open
  * - Responds to custom `auth:changed` events
  *
  * Events handled:
@@ -28,33 +29,29 @@ import navigate from './utils/navigate.js';
  * @module main
  */
 
-/**
- * Detects whether the user prefers dark mode
- * based on system/browser settings.
- *
- * @type {boolean}
- */
-const prefersDarkMode = window.matchMedia(
-  '(prefers-color-scheme: dark)'
-).matches;
-if (prefersDarkMode) {
-  document.documentElement.classList.add('dark');
-} else {
-  document.documentElement.classList.remove('dark');
-}
+initTheme();
 
 /**
  * Handles SPA navigation using `data-link`.
  *
- * Prevents full page reloads and instead
- * routes navigation through the custom router.
+ * Only listens inside the header and the page content. Modals handle
+ * their own links. Pressing Enter on a link also fires a click event,
+ * so this covers keyboard users too.
+ *
+ * @param {MouseEvent} e - Click event.
+ * @returns {void}
  */
-document.body.addEventListener('click', (e) => {
-  const link = e.target.closest('[data-link]');
+function handleLinkClick(e) {
+  // Skip links whose own handler has already dealt with the click
+  if (e.defaultPrevented) return;
+  const link = e.target.closest('a[data-link]');
   if (!link) return;
   e.preventDefault();
-  const path = link.getAttribute('href');
-  navigate(path);
+  navigate(link.getAttribute('href'));
+}
+
+['header', 'app'].forEach((id) => {
+  document.getElementById(id).addEventListener('click', handleLinkClick);
 });
 
 /**

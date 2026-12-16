@@ -265,6 +265,7 @@ export default function RegisterUserForm() {
 
           return;
         } catch (loginError) {
+          console.error('Login after registration failed:', loginError);
           showToast(
             'Account exists but login failed. Please log in manually.',
             'error'

@@ -42,40 +42,38 @@ const BASE_URL = 'https://v2.api.noroff.dev';
  * const profile = await apiClient('/auction/profiles/username');
  */
 export default async function apiClient(endpoint, options = {}) {
+  const accessToken = getAuthToken();
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Noroff-API-Key': import.meta.env.VITE_NOROFF_API_KEY,
+    ...options.headers,
+  };
+
+  if (accessToken) {
+    headers['Authorization'] = `Bearer ${accessToken}`;
+  }
+
+  let response;
   try {
-    const accessToken = getAuthToken();
-    const headers = {
-      'Content-Type': 'application/json',
-      'X-Noroff-API-Key': import.meta.env.VITE_NOROFF_API_KEY,
-      ...options.headers,
-    };
-
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`;
-    }
-
-    const response = await fetch(`${BASE_URL}${endpoint}`, {
-      ...options,
-      headers,
-    });
-
-    let results = null;
-    if (response.status !== 204) {
-      results = await response.json();
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        results.errors?.[0]?.message ||
-          results.message ||
-          `API error : ${response.status} ${response.statusText}`
-      );
-    }
-    return results;
+    response = await fetch(`${BASE_URL}${endpoint}`, { ...options, headers });
   } catch (error) {
-    console.error('API Client Error:', error);
+    console.error('Network error:', error);
     throw new Error(
-      'An error occurred while communicating with the API. Please try again later.'
+      'Could not reach the server. Please check your connection and try again.'
     );
   }
+
+  // Empty (204) or non-JSON responses give null
+  const results = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message =
+      results?.errors?.[0]?.message ||
+      results?.message ||
+      `API error: ${response.status} ${response.statusText}`;
+    console.error(`API error on ${endpoint}:`, message);
+    throw new Error(message);
+  }
+
+  return results;
 }

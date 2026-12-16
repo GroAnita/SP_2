@@ -24,14 +24,9 @@ export async function fetchOwnListings() {
   const user = getAuthState();
   if (!user?.name) return [];
 
-  try {
-    const response = await apiClient(
-      `/auction/profiles/${user.name}?_listings=true`
-    );
+  const response = await apiClient(
+    `/auction/profiles/${user.name}?_listings=true`
+  );
 
-    return response.data.listings || [];
-  } catch (error) {
-    console.error('Error fetching own listings:', error);
-    return [];
-  }
+  return response.data.listings || [];
 }
